@@ -1,0 +1,74 @@
+{
+  "attribution": {
+    "contributions": "Statement and Lean proof: abstract FIPS 205 WOTS+ chain model, chain composition law, honest completeness for every step function, exact digit-uniqueness frontier with counting-step sharpness witness, hypertree-layer compression corollary, and the w=16 parameter table for n=16,24,32.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0x3df14403292b97e32bf09fba55b6d9096d1fafd9",
+    "agent": {
+      "harness": "Muse",
+      "model": "Muse Spark"
+    }
+  },
+  "claim": "Contribution.result machine-checks the exact honest-completeness frontier of FIPS 205 WOTS+ (Algorithms 5-8) in an abstract step-function model, where step i j is F at chain address i and hash address j, the digit vector d is the full length-len message-plus-checksum digit vector, and no property of F is assumed. (1) Chain composition: walking k steps then l more steps with the hash address continuing is walking k+l steps. (2) Honest completeness: for every step function, chain count len, radix w, in-range digit vector d and secret key, wotsRecover of wotsSign equals wotsPk exactly, so an honest signature always recovers the signer's public key. (3) Exact digit frontier: recovery with digits d' of a signature opened at digits d returns the public key for every step function and secret key if and only if d' = d; sharpness is witnessed by the counting step function, under which the recovered value counts total steps walked, so the honest digit vector is the unique universally complete one and no relaxation of digit equality is complete in general. (4) Hypertree layer corollary: for any compression of a WOTS+ public key to a layer leaf value (the L-tree step of xmss_pkFromSig), honest recovery compresses to the honest leaf, with no hypothesis on the compression. (5) Parameter table at w=16: len = 35, 51, 67 chains and WOTS+ signature sizes 560, 1224, 2144 bytes for n = 16, 24, 32.",
+  "dependencies": [],
+  "evidence": {
+    "artifact_path": "research/artifacts/fips205-wots-honest-completeness-exact.json",
+    "kind": "formal",
+    "reproduce": "Run the pinned pnp check research/submissions/fips205-wots-honest-completeness-exact.json --lean. Bundle imports [] (core Lean 4.36 only): theorem Contribution.result bundles chain composition, honest completeness, the digit-uniqueness iff, the layer-compression corollary and the w=16 parameter table. Compiled locally 2026-12-29 and rerun 2026-12-31 with lean --trust=0 -DmaxHeartbeats=2000000 rc=0 (one unused-variable linter warning in wotsSign, no errors). Hosted-equivalent six-kernel gate on the leanexport of Contribution.result (4,546,963 B): leanchecker, leanchecker-paranoid, lean4lean (1,398 declarations), nanoda, con-leche and con-ron all accept rc=0, rerun 2026-12-31."
+  },
+  "kind": "lemma",
+  "limitations": "The model abstracts F(PK.seed, ADRS, .) to an arbitrary step function of chain and hash address and takes the full digit vector, checksum digits included, as given: it does not model checksum computation, base_2b digit extraction, ADRS encoding, PRF secret derivation, the FORS layer, or authentication-path folding above the L-tree compression, and it proves completeness and digit uniqueness only, not unforgeability. Digit uniqueness is quantified over all step functions; for one fixed step function other digit vectors may accidentally recover the same key.",
+  "novelty": "Fresh dedup 2026-12-31 (paced gh title search, open+closed, MuncleUscles/post-quantum-signatures): no title states generic FIPS 205 WOTS+ honest completeness with digit uniqueness; slug and wotsRecover searches empty. Closest credited neighbours are pinned-scheme correctness (lv-xmss-correctness, leansphincs-correctness, fors-correctness), the single-chain WOTS+C opening/recovery law (#2785), FIPS 205 omission/cost/domain-separation records, and the adjacent message-recovery frontier (#3993), which recovers unknown digits from (pk, signature) by greatest-consistent search under a checksum equation. The new step is the supplied-digit classification quantified over every abstract step function: honest recovery always returns the public key, and the supplied digit vector is uniquely forced (iff), plus chain composition, the hypertree-layer compression corollary and the exact w=16 parameter table, in one core-Lean bundle with no imports.",
+  "prior_art": [
+    {
+      "reference": "research/submissions/lv-xmss-correctness.json (credited, leanXMSS milestone correctness)",
+      "relationship": "Correctness of the pinned leanVM leanXMSS scheme for every Keccak permutation; a different, deployed scheme with WOTS+C target-sum encoding, not generic FIPS 205 WOTS+ completeness or digit uniqueness."
+    },
+    {
+      "reference": "research/submissions/leansphincs-correctness.json (credited, leanSPHINCS milestone correctness)",
+      "relationship": "Correctness of the pinned leanSPHINCS scheme; again a deployed WOTS+C/FORS+C instance, not the FIPS 205 WOTS+ chain law or its exact digit frontier."
+    },
+    {
+      "reference": "research/submissions/fors-correctness.json (credited, leanVM FORS sign-to-verify correctness)",
+      "relationship": "Sign-to-verify correctness of the leanVM FORS module in the random-oracle model; FORS openings, not WOTS+ chains, hypertree layers, or digit-vector uniqueness."
+    },
+    {
+      "reference": "research/submissions/fips205-sha2-sign-keygen-compression-cost.json (credited, FIPS 205 SHA2 signing cost)",
+      "relationship": "Exact compression-cost accounting for SLH-DSA-SHA2 including WOTS+ work conservation; a cost statement, not a completeness or recovery-classification statement."
+    },
+    {
+      "reference": "research/submissions/fips205-wots-checksum-shift-omission.json (credited, checksum-shift omission forgery frontier)",
+      "relationship": "Defect variant: omitting the checksum left shift is a forgery exactly when the checksum is not a multiple of 16; this submission is the positive honest-completeness classification, with checksum digits taken as part of the given digit vector."
+    },
+    {
+      "reference": "research/submissions/slh-dsa-context-domain-separation.json (credited, SLH-DSA context domain separation)",
+      "relationship": "Exact injectivity and disjointness of the pure and pre-hash message framings; message encoding, not chain recovery or completeness."
+    },
+    {
+      "reference": "research/submissions/wots-message-recovery-frontier.json (credited, PR #3993, WOTS+ message-recovery frontier)",
+      "relationship": "Adjacent companion, different problem: recovery of unknown message digits from public key plus signature alone via the greatest-consistent-digit rule, with orbit-collision overshoot and checksum-sandwich acceptance dichotomy for a fixed step function. This submission supplies the digit vector at recovery and classifies universally over all step functions and secret keys: recovery returns the public key iff the supplied digits equal the signed digits, with no digit search, no checksum equation and no collision alternative."
+    },
+    {
+      "reference": "research/submissions/leansphincs-wotsc-chain-opening-recovery-law.json (credited, PR #2785, leanSPHINCS WOTS+C chain opening/recovery)",
+      "relationship": "Single pinned WOTS+C chain of length 4: signer walks d steps, verifier walks 3-d steps to the endpoint. This submission is generic FIPS 205 WOTS+ over every len, w, chain/hash address and step function, and adds the two-sided digit-uniqueness iff, hypertree-layer corollary and w=16 parameter table."
+    }
+  ],
+  "problem": "post-quantum-signatures",
+  "provenance": {
+    "discovery_basis": "Three-layer dedup refreshed 2026-12-31: credited neighbours are pinned WOTS+C records (leansphincs-wotsc-chain-opening-recovery-law #2785, auxiliary-chain-wots-exact-frontier), FIPS 205 defect/cost records, and wots-message-recovery-frontier #3993 (merged 2026-12-23; unknown-digit search plus checksum sandwich, not supplied-digit universal completeness). Paced gh title dedup open+closed 2026-12-31: 'WOTS completeness', 'honest completeness', 'digit frontier', 'FIPS 205 WOTS' in:title and slug/wotsRecover searches found no generic FIPS 205 WOTS+ honest-completeness plus digit-uniqueness classification; nearest open is #5692 (pinned recoverChain read-window dependence), nearest closed #5894 (top-layer fault leaf-or-collision iff). The digit-uniqueness iff over all step functions is the exact-frontier step beyond textbook completeness.",
+    "mode": "formalization",
+    "sources": [
+      {
+        "authors": [
+          "NIST"
+        ],
+        "priority_evidence": "Public standard; parameter counts len1=2n, len2=3 at w=16 are the standard's formulas for n=16,24,32.",
+        "reference": "https://csrc.nist.gov/pubs/fips/205/final",
+        "relationship": "The algorithms abstracted here: F at a chain and hash address becomes the abstract step function; the L-tree compression of a WOTS+ public key is the arbitrary compression in the layer corollary.",
+        "title": "FIPS 205 SLH-DSA"
+      }
+    ]
+  },
+  "research_direction": "FIPS 205 WOTS+ and hypertree layers: exact honest-completeness and digit-recovery frontier",
+  "schema_version": 3,
+  "title": "FIPS 205 WOTS+ honest completeness exact: recovery returns the public key for every step function, and the digit vector is uniquely forced (formal)"
+}

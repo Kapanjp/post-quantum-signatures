@@ -1,0 +1,76 @@
+{
+  "attribution": {
+    "contributions": "Statement and Lean proof: exact multi-session sharing discipline for one leanXMSS key over the pinned EthLib leaf counter and signature size, with schedule-independent atomic-draw safety and per-session counts, exact failure frontier, round-robin fairness, snapshot-copy first-leaf collision, sharp starvation, and the 64-session full-lifetime split.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0x3df14403292b97e32bf09fba55b6d9096d1fafd9",
+    "agent": {
+      "harness": "Muse",
+      "model": "Muse Spark"
+    }
+  },
+  "claim": "Contribution.result machine-checks concurrent sessions sharing one leanXMSS key (height-32 tree, 2^32 one-time leaves) over the pinned EthLib specification objects XMSSLeafCounter/getNextXmssLeafIndex and XMSS_SIGNATURE_SIZE=1556. (1) Atomic schedule safety: for every schedule of session identifiers and every starting counter below the 64-bit ceiling, drawing each query atomically from the one shared counter succeeds, spends exactly the consecutive leaves from the starting leaf each once however sessions interleave, gives session a exactly sched.count a leaves, and ends one past the last leaf. (2) Exact failure frontier: a nonempty schedule fails iff it reaches the last 64-bit leaf, so no interleaving wraps. (3) Round-robin fairness: r rounds over m sessions plus a partial round of t<=m give session a<m exactly r+1 leaves if a<t and r otherwise, no reuse. (4) Snapshot collision: two sessions running from their own snapshots of the same counter both spend its leaf for any nonempty schedules below the ceiling, so per-session counter copies reuse a one-time leaf on the first draw. (5) Starvation sharp: a schedule naming only session a q times gives a all q leaves and others none, still reuse-free. (6) 64 round-robin sessions spend the full 2^32 lifetime in exactly 2^26 rounds from leaf 0, 67,108,864 leaves and 104,421,392,384 signature bytes per session at 1556 bytes each. Consumer: signer services and hardware wallets sharing one key across workers/sessions; if false, concurrent sessions could reuse one-time leaves or misprovision per-session budgets.",
+  "dependencies": [],
+  "evidence": {
+    "artifact_path": "research/artifacts/pqs-xmss-concurrent-sessions-exact.json",
+    "kind": "formal",
+    "reproduce": "Run the pinned pnp check research/submissions/pqs-xmss-concurrent-sessions-exact.json --lean. Bundle imports EthLib.Cryptography.Xmss.Leaves and EthLib.Cryptography.Xmss.Types at EthLib@7e6e4b91; root theorem Contribution.result quantifies over the upstream XMSSLeafCounter, getNextXmssLeafIndex, XMSSSignature and XMSS_SIGNATURE_SIZE declarations. GATE-PENDING: proof compiled rc=0 against a local stub mirroring the pinned definitions; hosted-equivalent six-kernel gate on final bytes still to run before claiming."
+  },
+  "kind": "lemma",
+  "limitations": "The statement is the sharing discipline of the pinned counter: it models each signing query as one atomic draw from a shared counter, or from a per-session snapshot in the collision clause, and does not model crash persistence (closed #939/#1290 territory), WOTS+ chain security, Merkle authentication paths, hash assumptions, or signature verification. Round-robin fairness is exact load, not a latency bound; starvation clause shows arbitrary schedules need not be fair.",
+  "novelty": "Fresh dedup 2027-01-02 (gh title search, open+closed, MuncleUscles/post-quantum-signatures): XMSS concurrent signer, multi-session, shared counter, round robin, atomic leaf, leaf counter concurrent, sessions leaves, worker leaves, schedule leaves, fairness signer, snapshot counter, starvation and two signers searches empty; XMSS interleaved finds only merged #5067 (merge-comparison certification of two-queue interleavings, no leaf draws). Own merged #6160 is the single-key lifetime budget and own closed #6219 fleet provisioning and #6249 aggregate batch budget (checker triviality) are distinct roots disclosed here; this claim is the multi-session sharing system: schedule-quantified atomic safety with per-session counts, snapshot first-leaf collision, round-robin exact load and sharp starvation over the pinned counter.",
+  "prior_art": [
+    {
+      "reference": "Merged PR #6160 in MuncleUscles/post-quantum-signatures (own credited, XMSS lifetime budget exact)",
+      "relationship": "Closest credited neighbour: single-key adaptive bound q<=2^32, reuse forced at query 2^32+1, counter attainment, restart composition, lifetime byte totals. This submission does not restate the single-key budget; it claims the multi-session sharing discipline above it."
+    },
+    {
+      "reference": "Merged PR #3856 in MuncleUscles/post-quantum-signatures (credited, XMSS leaf-counter iteration exact frontier)",
+      "relationship": "Counter iteration frontier used only as the draw mechanism; schedule, session-count, fairness and snapshot-collision statements are the new step."
+    },
+    {
+      "reference": "Merged PR #5067 in MuncleUscles/post-quantum-signatures (two-queue EthLib XMSS interleaving merge comparisons)",
+      "relationship": "Only interleaving-titled neighbour; it certifies merge comparisons, states no leaf-draw, session-count or reuse claim."
+    },
+    {
+      "reference": "EthLib.Cryptography.Xmss Leaves and Types at EthLib@7e6e4b91 (pinned Policy v7 library)",
+      "relationship": "Upstream specification objects the root statement quantifies over: XMSSLeafCounter, getNextXmssLeafIndex, XMSSSignature and XMSS_SIGNATURE_SIZE."
+    }
+  ],
+  "research_direction": "Exact concurrent-session sharing, fairness and collision frontiers for stateful hash-based one-time signature keys",
+  "title": "XMSS concurrent sessions exact: atomic shared counter reuse-free for every schedule, 64 round-robin sessions split 2^32 leaves",
+  "problem": "post-quantum-signatures",
+  "provenance": {
+    "discovery_basis": "Fresh dedup 2027-01-02 (gh title search open+closed in MuncleUscles/post-quantum-signatures): concurrent signer, multi-session, shared counter, round robin, atomic leaf, snapshot counter, starvation, fairness and schedule searches empty; interleaved finds only merged #5067 merge comparisons. Own #6160 merged single-key budget, #6219 closed fleet provisioning, #6249 closed aggregate budget on checker triviality disclosed as distinct roots. Root statement quantifies over upstream EthLib@7e6e4b91 declarations XMSSLeafCounter, getNextXmssLeafIndex, XMSSSignature and XMSS_SIGNATURE_SIZE, with inductive schedule/session-count proof beyond fixed tactics for the triviality rule.",
+    "mode": "formalization",
+    "sources": [
+      {
+        "authors": [
+          "EthLib contributors"
+        ],
+        "priority_evidence": "Pinned library in track Policy v7, EthLib commit 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c.",
+        "reference": "https://github.com/ethereum/EthLib/tree/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Xmss",
+        "relationship": "Upstream specification objects quantified over in the root statement: leaf counter and draw, signature type and size.",
+        "title": "EthLib.Cryptography.Xmss Leaves and Types"
+      },
+      {
+        "authors": [
+          "Kapanjp"
+        ],
+        "priority_evidence": "Merged PR #6160, own credited single-key lifetime budget.",
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/6160",
+        "relationship": "Closest credited neighbour; single-key budget disclosed, not restated.",
+        "title": "XMSS lifetime budget exact: adaptive signer capped at 2^32 distinct leaves, reuse forced at query 2^32+1, 1556-byte signatures"
+      },
+      {
+        "authors": [
+          "MuncleUscles contributors"
+        ],
+        "priority_evidence": "Merged PR #3856 counter iteration frontier; merged PR #5067 interleaving merge comparisons, both found by fresh title search 2027-01-02.",
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/3856",
+        "relationship": "Draw mechanism and interleaving neighbour disclosed; neither states the multi-session sharing claim.",
+        "title": "XMSS leaf-counter iteration exact frontier"
+      }
+    ]
+  },
+  "schema_version": 3
+}

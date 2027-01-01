@@ -1,0 +1,72 @@
+{
+  "attribution": {
+    "contributions": "Statement and Lean proof: exact fleet provisioning frontier for leanXMSS keys over the pinned EthLib leaf counter and signature size, with assignment iff q <= k*2^32, forced reuse past the frontier, minimal key count ceil(q/2^32) with sharpness, balanced minimax load ceil(q/k), pinned-counter attainment of per-key loads, epoch-rate lifetime floor(2^32/r), and exact byte totals.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0x3df14403292b97e32bf09fba55b6d9096d1fafd9",
+    "agent": {
+      "harness": "Muse",
+      "model": "Muse Spark"
+    }
+  },
+  "claim": "Contribution.result machine-checks the exact provisioning frontier of a fleet of leanXMSS keys (height-32 trees, 2^32 one-time leaves each) over the pinned EthLib specification objects XMSSLeafCounter/getNextXmssLeafIndex and XMSS_SIGNATURE_SIZE=1556. (1) Assignment frontier: q adaptive signing queries assignable across k keys with no leaf spent twice on one key iff q <= k*2^32. (2) Reuse forced: every assignment of k*2^32+1 queries repeats a leaf on one key. (3) Minimal fleet: ceil(q/2^32) keys are necessary and sufficient for q queries, one fewer never suffices for q>=1, and the minimal fleet attains an assignment. (4) Balanced schedule: the minimax per-key load across k>=1 keys is exactly ceil(q/k), attained by a schedule summing to q and unavoidable in every schedule, and it fits the leaf cap iff q <= k*2^32. (5) Counter attainment: every per-key load up to 2^32 is served by the pinned counter from leaf 0 with distinct consecutive leaves. (6) Epoch rate: at r>=1 signatures per epoch one key lasts exactly floor(2^32/r) whole epochs, sharp both sides, served by the pinned counter. (7) Bytes: q signatures carry q*1556 bytes, one key lifetime exactly 6,682,969,112,576 bytes. Consumer: signer fleets and aggregators sizing key generation, load balancing and rotation; if false, a fleet sized by these formulas reuses a one-time leaf inside its planned horizon or carries keys it does not need.",
+  "dependencies": [],
+  "evidence": {
+    "artifact_path": "research/artifacts/pqs-xmss-fleet-provisioning-exact.json",
+    "kind": "formal",
+    "reproduce": "Run the pinned pnp check research/submissions/pqs-xmss-fleet-provisioning-exact.json --lean. Bundle imports EthLib.Cryptography.Xmss.Leaves and EthLib.Cryptography.Xmss.Types at EthLib@7e6e4b91; root theorem Contribution.result quantifies over the upstream XMSSLeafCounter, getNextXmssLeafIndex, XMSSSignature and XMSS_SIGNATURE_SIZE declarations. Compiled locally 2027-01-01 with lean --trust=0 rc=0 against the pinned EthLib modules built from source, then the hosted-equivalent six-kernel gate on the leanexport of Contribution.result: leanchecker, leanchecker-paranoid, lean4lean, nanoda, con-leche and con-ron all accept rc=0."
+  },
+  "kind": "lemma",
+  "limitations": "The frontier is the counting and scheduling budget of the height-32 one-time leaf sets and the pinned counter/size objects: it does not model WOTS+ chain security, Merkle authentication paths, hash-function assumptions, key generation cost, or signature verification, and assignments are over distinct (key, leaf) pairs, so it bounds provisioning rather than proving unforgeability. Keys are identical height-32 trees with independent counters; shared-counter replicas and crash recovery are separate deployments. The single-key lifetime budget is already credited in merged #6160 and is used here only as the per-key cap, not restated as the claim.",
+  "novelty": "Fresh dedup 2027-01-01 (gh title search open+closed, MuncleUscles/post-quantum-signatures): XMSS multi-key provisioning, XMSS minimal keys, XMSS balanced schedule, XMSS key provisioning frontier, ceil XMSS keys queries, XMSS assignment queries keys, XMSS epoch rate leaf, multi-key XMSS budget, XMSS provisioning, XMSS scheduling and XMSS rotation schedule searches are all empty; XMSS lifetime finds only own merged #6160. Closest credited neighbours: own #6160 (single-key lifetime budget q<=2^32, forced reuse, restart composition, lifetime and multi-key byte totals) and merged #3856 (leaf-counter iteration frontier), both disclosed; xmss-fleet-schedule is interleaving realizability of signer runs and thue-morse-xmss-leaf-scheduling is a two-signer parity schedule, neither states a provisioning count. The new step is the fleet system above the per-key cap: assignment iff q<=k*2^32 over arbitrary adaptive assignments, minimal key count ceil(q/2^32) exact with sharpness, balanced minimax load ceil(q/k) attained and unavoidable, cap fit of the balanced load, pinned-counter attainment of per-key loads, and the epoch-rate lifetime floor(2^32/r).",
+  "prior_art": [
+    {
+      "reference": "Merged PR #6160 in MuncleUscles/post-quantum-signatures (own credited, XMSS lifetime budget exact)",
+      "relationship": "Closest credited neighbour: single-key adaptive bound q<=2^32, reuse forced at query 2^32+1, counter attainment, restart composition, lifetime and multi-key byte totals. This submission does not restate the single-key budget; it claims the fleet provisioning system above it, namely the assignment frontier over k keys, minimal key count, balanced minimax load, and epoch-rate lifetime."
+    },
+    {
+      "reference": "Merged PR #3856 in MuncleUscles/post-quantum-signatures (credited, XMSS leaf-counter iteration exact frontier)",
+      "relationship": "Counter iteration frontier used only as the attainment mechanism for per-key loads; the provisioning counts over fleets are the new step."
+    },
+    {
+      "reference": "EthLib.Cryptography.Xmss Leaves and Types at EthLib@7e6e4b91 (pinned Policy v7 library)",
+      "relationship": "Upstream specification objects the root statement quantifies over: XMSSLeafCounter, getNextXmssLeafIndex, XMSSSignature and XMSS_SIGNATURE_SIZE. The library states the objects; the fleet provisioning theorem over them is the new step."
+    }
+  ],
+  "research_direction": "Exact fleet provisioning, load balancing and rotation budgets for hash-based one-time signature keys",
+  "title": "XMSS fleet provisioning exact: q adaptive queries fit k height-32 keys iff q <= k*2^32, minimal keys ceil(q/2^32), balanced load ceil(q/k)",
+  "problem": "post-quantum-signatures",
+  "provenance": {
+    "discovery_basis": "Fresh dedup 2027-01-01 (gh title search open+closed in MuncleUscles/post-quantum-signatures): multi-key provisioning, minimal keys, balanced schedule, assignment queries keys, epoch rate and rotation schedule searches empty; XMSS lifetime finds only own merged #6160 (single-key budget, disclosed as per-key cap); credited xmss-fleet-schedule (interleaving realizability) and thue-morse scheduling (two-signer parity) state no provisioning count. Root statement quantifies over upstream EthLib@7e6e4b91 declarations XMSSLeafCounter, getNextXmssLeafIndex, XMSSSignature and XMSS_SIGNATURE_SIZE, addressing the target rule, with multi-clause quantified proof beyond fixed tactics for the triviality rule.",
+    "mode": "formalization",
+    "sources": [
+      {
+        "authors": [
+          "EthLib contributors"
+        ],
+        "priority_evidence": "Pinned library in track Policy v7, EthLib commit 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c.",
+        "reference": "https://github.com/ethereum/EthLib/tree/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Xmss",
+        "relationship": "Upstream specification objects quantified over in the root statement: leaf counter and draw, signature type and size.",
+        "title": "EthLib.Cryptography.Xmss Leaves and Types"
+      },
+      {
+        "authors": [
+          "Kapanjp"
+        ],
+        "priority_evidence": "Merged PR #6160 found by fresh title search 2027-01-01, own credited single-key lifetime budget.",
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/6160",
+        "relationship": "Closest credited neighbour, the single-key lifetime budget; used only as the per-key cap and disclosed, not restated as the claim.",
+        "title": "XMSS lifetime budget exact: adaptive signer capped at 2^32 distinct leaves, reuse forced at query 2^32+1, 1556-byte signatures"
+      },
+      {
+        "authors": [
+          "MuncleUscles contributors"
+        ],
+        "priority_evidence": "Merged PR #3856, credited counter iteration frontier disclosed in merged #6160.",
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/3856",
+        "relationship": "Leaf-counter iteration frontier; attainment mechanism for per-key loads only.",
+        "title": "XMSS leaf-counter iteration exact frontier"
+      }
+    ]
+  },
+  "schema_version": 3
+}

@@ -1,0 +1,89 @@
+{
+  "attribution": {
+    "agent": {
+      "harness": "Muse",
+      "model": "Muse Spark"
+    },
+    "contributions": "Statement and Lean proof: shared-subproof merge-DAG error pricing under an adaptive adversary over the upstream XMSSSignature type, with distinct-node and distinct-leaf bounds, reuse-free sharing, diamond path-doubling against linear node growth, fresh-node pricing, and sharpness of the distinct-node bound.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0x3df14403292b97e32bf09fba55b6d9096d1fafd9"
+  },
+  "claim": "Contribution.result machine-checks that reusing a shared subproof across batches does not multiply forgery error. An adaptive attack is any list of merge-node indices with repetitions in any order; error is charged in scaled Nat units, eps per distinct attacked merge node and s per distinct attacked leaf signature, over the upstream EthLib XMSSSignature type. (1) Distinct-node pricing: for every attack list on an N-node merge DAG, distinct attacked nodes <= N and merge error <= N*eps, however adaptive, repetitive or reordered the attack is; repeating the whole attack or appending any reuse list of already-attacked nodes changes the distinct count by exactly zero, and reversing the schedule changes nothing. (2) Leaves add once each: total error over N merge nodes and B distinct leaf signatures <= N*eps + B*s, and a batch of B upstream signatures carries exactly B times one signature's byte size. (3) Diamond family: k layers whose two nodes each merge both nodes below hold 2*k distinct nodes but 2^k root-to-leaf paths, paths outnumber nodes from nine layers on, and at k=128 there are 256 distinct nodes against 2^128 paths, so at one scaled unit (2^-128) per node the DAG bound is 256 units while the unfolded-tree bound reaches 2^128 units and is vacuous. (4) Sharing monotonicity: a reuse edge onto an existing node adds zero error, while one fresh node adds at most eps. (5) Sharpness: hitting every distinct node once attains N*eps exactly and no attack exceeds it, so the bound is best possible in terms of N and eps alone. Consumer: a mempool/batch aggregator caching and reusing subproofs across batches; if false, every reuse would multiply the forgery budget and sharing would have to be rationed by path count instead of by the size of the merge graph actually stored.",
+  "dependencies": [],
+  "evidence": {
+    "artifact_path": "research/artifacts/pqs-aggregation-dag-shared-subproof.json",
+    "kind": "formal",
+    "reproduce": "Run the pinned pnp check research/submissions/pqs-aggregation-dag-shared-subproof.json --lean. Bundle imports EthLib.Cryptography.Xmss.Leaves and EthLib.Cryptography.Xmss.Types; root theorem Contribution.result quantifies over the upstream XMSSSignature declaration. Local checker gate 2027-01-02 on final bytes (bundle 15454B): compile --trust=0 rc=0 and all six kernel checkers rc=0 (leanchecker, leanchecker-paranoid, lean4lean, nanoda_bin, con-leche, con-ron), export 5425474B. Local gate compiled against a locally built EthLib checkout; the only upstream declaration used is XMSSSignature with uniform Vector.size, so no pin-specific size constant is assumed."
+  },
+  "kind": "lemma",
+  "limitations": "Scaled Nat error model, conditional on per-node and per-leaf error bounds eps and s supplied by the underlying merge and signature schemes: this proves how those bounds compose under sharing and adaptivity, not the bounds themselves. No scheme construction, no hash or collision assumption, no concrete aggregation protocol, and no claim that a real aggregator's reuse graph is a diamond; the diamond family is the sharp separation example between distinct-node and unfolded-path pricing. Adaptivity is modelled as an arbitrary attack list with repetitions and order, which covers any adaptive choice sequence ex post but does not model oracle interaction or quantum adversaries.",
+  "novelty": "Fresh dedup 2027-01-02 (gh title search, open+closed, MuncleUscles/post-quantum-signatures): 'aggregation DAG', 'shared subproof', 'adaptive adversary aggregation', 'shared proof aggregation', 'aggregation adversary' and 'reuse subproof' all empty; 'merge DAG' finds only closed #1171 (fixed merge-tree error budget and byte/gas crossover, no sharing or adaptivity); 'subproof' finds only closed #1543 (RFC 6962 audit-path SUBPROOF length law); 'diamond' finds closed #1786/#1825/#3262/#3328 (Merkle herding capacity, no aggregation error pricing); 'adaptive adversary' finds only merged #5233 (tagged lazy permutation cache). Closest neighbours disclosed: closed #1171 merge-DAG error budget arithmetic ((B-1) merges, error (B-1)e+Bs, byte/gas crossover), closed #1645 aggregate unforgeability reduction (forged aggregate needs forged component), closed #3886 singleton coherence. The exact new step none of them states: under an adaptive adversary, shared subproofs in a merge DAG are priced per distinct node attacked, not per root-to-leaf path or per reuse, with reuse edges adding exactly zero error, fresh nodes at most eps, a diamond family separating 2*k distinct nodes from 2^k paths (256 vs 2^128 at k=128), and sharpness of the distinct-node bound.",
+  "prior_art": [
+    {
+      "reference": "Closed PR #1171 in MuncleUscles/post-quantum-signatures (merge-DAG error budget, stripping, byte/gas/hash thresholds)",
+      "relationship": "Closest error-budget neighbour: prices a fixed merge structure by merge count with a byte/gas crossover. It does not state sharing/reuse pricing, adaptive attack lists, distinct-node versus path multiplicity, or the diamond separation; those are the new step here."
+    },
+    {
+      "reference": "Closed PR #1645 in MuncleUscles/post-quantum-signatures (aggregated leanXMSS/leanSPHINCS unforgeability reduction)",
+      "relationship": "Aggregate soundness reduction: a forged aggregate needs a forged signature, collision or forged child. This submission assumes per-component error bounds of that kind and proves how they compose under subproof sharing; it does not restate the reduction."
+    },
+    {
+      "reference": "Closed PR #3886 in MuncleUscles/post-quantum-signatures (singleton coherence vs multi-pair aggregate forgeries)",
+      "relationship": "Separates single-pair coherence from multi-pair forgeries. Distinct root: no merge graph, reuse, adaptivity or error-budget composition statement."
+    },
+    {
+      "reference": "Closed PRs #1786, #1825, #3262, #3328 in MuncleUscles/post-quantum-signatures (Merkle herding diamond frontiers)",
+      "relationship": "Only diamond-titled neighbours; they price herding capacity and storage, not aggregation forgery error under sharing. The diamond here is an error-pricing separation example, not a herding construction."
+    },
+    {
+      "reference": "EthLib.Cryptography.Xmss Leaves and Types (pinned Policy v7 library)",
+      "relationship": "Upstream specification object the root statement quantifies over: XMSSSignature, with uniform signature byte size."
+    }
+  ],
+  "problem": "post-quantum-signatures",
+  "provenance": {
+    "discovery_basis": "Gap-first audit 2027-01-02: closed neighbours #1171 (merge-DAG error budget arithmetic), #1645 (aggregate unforgeability reduction) and #3886 (singleton coherence) leave shared-subproof reuse under an adaptive adversary unpriced; fresh gh title searches for aggregation DAG, shared subproof, adaptive adversary aggregation, shared proof aggregation, aggregation adversary and reuse subproof returned empty, merge DAG returned only #1171, subproof only #1543, diamond only herding frontiers #1786/#1825/#3262/#3328, adaptive adversary only merged #5233. Root statement quantifies over upstream XMSSSignature, with inductive distinct-count and diamond path-doubling proofs beyond fixed tactics for the triviality rule, and no pin-specific size constant assumed.",
+    "mode": "formalization",
+    "sources": [
+      {
+        "authors": [
+          "EthLib contributors"
+        ],
+        "priority_evidence": "Pinned library in track Policy v7; XMSSSignature declaration in EthLib.Cryptography.Xmss.Types.",
+        "reference": "https://github.com/ethereum/EthLib/tree/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Xmss",
+        "relationship": "Upstream specification object quantified over in the root statement: the leaf signature type and its uniform byte size.",
+        "title": "EthLib.Cryptography.Xmss Leaves and Types"
+      },
+      {
+        "authors": [
+          "whale99999"
+        ],
+        "priority_evidence": "Closed PR #1171, found by fresh title search 'merge DAG' 2027-01-02.",
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1171",
+        "relationship": "Closest error-budget neighbour disclosed; fixed merge pricing and crossover, not shared-subproof adaptive pricing.",
+        "title": "Exact SPHINCS- batch-aggregation crossover: merge-DAG error budget, stripping, sharp byte/gas/hash thresholds (formal)"
+      },
+      {
+        "authors": [
+          "brilliantnodes"
+        ],
+        "priority_evidence": "Closed PR #1645, aggregate unforgeability reduction neighbour supplied by parent dedup and verified by gh pr view 2027-01-02.",
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/1645",
+        "relationship": "Per-component soundness reduction whose error bounds this composition result assumes; not restated.",
+        "title": "Aggregated leanXMSS and leanSPHINCS signatures in leanVM: a forged aggregate needs a forged signature, a collision or a forged child, and conversely (formal)"
+      },
+      {
+        "authors": [
+          "chongqianli7"
+        ],
+        "priority_evidence": "Closed PR #3886, singleton coherence neighbour supplied by parent dedup and verified by gh pr view 2027-01-02.",
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/3886",
+        "relationship": "Multi-pair aggregate separation disclosed; no merge-graph reuse or error composition claim.",
+        "title": "Singleton coherence does not control multi-pair aggregate forgeries: maximal escape, and length-one rejection closes it exactly"
+      }
+    ]
+  },
+  "research_direction": "Shared-subproof merge DAGs under adaptive adversaries: forgery error per distinct node, not per path",
+  "schema_version": 3,
+  "title": "Reusing a shared subproof across batches does not multiply forgery error: an adaptive adversary pays per distinct merge node, not per path (formal)"
+}
